@@ -650,7 +650,7 @@
         return `
           <div class="mini-card">
             <div class="mini-thumbs">
-              ${it.stories.map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}
+              ${it.stories.map(u => `<img loading="lazy" decoding="async" src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}
             </div>
             <div class="mini-title">${it.title}</div>
             <div class="mini-sub">📅 ${it.schedule}（ストーリー${it.stories.length}枚）</div>
@@ -664,7 +664,7 @@
         return `
           <div class="mini-card">
             <div class="mini-thumbs carousel-thumbs">
-              ${it.carousel.slice(0, 3).map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}
+              ${it.carousel.slice(0, 3).map(u => `<img loading="lazy" decoding="async" src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}
             </div>
             <div class="mini-title">${it.title}</div>
             <div class="mini-sub">📅 ${it.schedule}（全${it.carousel.length}枚）${it.copyright_status === 'warn' ? ' ⚠歌詞ぼかし推奨' : ''}</div>
@@ -678,7 +678,7 @@
         const st = it.review_status || "pending";
         return `
           <div class="mini-card">
-            ${it.carousel.length ? `<div class="mini-thumbs carousel-thumbs"><img src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : ""}
+            ${it.carousel.length ? `<div class="mini-thumbs carousel-thumbs"><img loading="lazy" decoding="async" src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : ""}
             <div class="mini-title">${it.note_title || it.title}</div>
             <div class="mini-sub">📖 note啓蒙コラム（${statusLabel[st]}）</div>
             <button class="mini-open-btn" onclick="openNoteDetail('${safeId}', '${it.bucket}')">記事本文・承認画面へ →</button>
@@ -827,16 +827,16 @@
           ${ytHtml}
         `;
       } else if (it.kind === "note") {
-        const cover = it.carousel.length ? `<div class="section-label">見出し画像（表紙）</div><div class="note-cover-wrap"><img src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : "";
+        const cover = it.carousel.length ? `<div class="section-label">見出し画像（表紙）</div><div class="note-cover-wrap"><img loading="lazy" decoding="async" src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : "";
         mediaHTML = cover;
       } else {
         const cHtml = it.carousel.length ? `
           <div class="section-label">カルーセル（${it.carousel.length}枚・横にスワイプ）</div>
-          <div class="strip">${it.carousel.map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}</div>
+          <div class="strip">${it.carousel.map(u => `<img loading="lazy" decoding="async" src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}</div>
         ` : "";
         const sHtml = it.stories.length ? `
           <div class="section-label">ストーリー（${it.stories.length}枚・横にスワイプ）</div>
-          <div class="strip story">${it.stories.map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}</div>
+          <div class="strip story">${it.stories.map(u => `<img loading="lazy" decoding="async" src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}</div>
         ` : "";
         mediaHTML = cHtml + sHtml;
       }
@@ -945,31 +945,44 @@
 
     async function init() {
       if (IS_STATIC) {
-        const [itemsRes, gasRes] = await Promise.all([
-          fetch("./items.json", { cache: "no-store" }),
-          fetch(GAS_SYNC_URL, { cache: "no-store" }).catch(() => null)
-        ]);
+        const itemsRes = await fetch("./items.json", { cache: "no-store" });
         const data = await itemsRes.json();
         allItems = data.items || [];
-        if (gasRes && gasRes.ok) {
-          try {
-            const gData = await gasRes.json();
-            const remote = gData.reviews || {};
+        render();
+
+        // GAS同期は裏側で非同期取得し、初期表示をブロックしない
+        fetch(GAS_SYNC_URL, { cache: "no-store" })
+          .then(res => (res && res.ok ? res.json() : null))
+          .then(gData => {
+            if (!gData || !gData.reviews) return;
+            const remote = gData.reviews;
+            let changed = false;
             allItems.forEach(it => {
-              if (remote[it.id]) {
-                it.review_status = remote[it.id].status || it.review_status;
-                it.comment = remote[it.id].comment || "";
-                it.updated_at = remote[it.id].updated_at || "";
+              const r = remote[it.id];
+              if (!r) return;
+              const nextStatus = r.status || it.review_status;
+              const nextComment = r.comment || "";
+              const nextUpdated = r.updated_at || "";
+              if (
+                it.review_status !== nextStatus ||
+                (it.comment || "") !== nextComment ||
+                (it.updated_at || "") !== nextUpdated
+              ) {
+                it.review_status = nextStatus;
+                it.comment = nextComment;
+                it.updated_at = nextUpdated;
+                changed = true;
               }
             });
-          } catch (e) {}
-        }
+            if (changed) render();
+          })
+          .catch(() => {});
       } else {
         const res = await fetch("/api/items");
         const data = await res.json();
         allItems = data.items || [];
+        render();
       }
-      render();
     }
     init();
   </script>
