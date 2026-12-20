@@ -255,6 +255,9 @@
     .st-hold { background: var(--amber); color: #fff; }
     .st-revise { background: var(--red); color: #fff; }
 
+    #detail-area {
+      scroll-margin-top: 120px;
+    }
     /* Detail Preview Card (Single Selected Item) */
     .card {
       background: var(--card);
@@ -552,31 +555,43 @@
     const GAS_SYNC_URL = "https://script.google.com/macros/s/AKfycbxnlv9J4jse7OucYRhF9d0tPGPjWVdeY6TZaz3ZrruVUC08tAzsyVzs5ljG6Xj7ibBhIQ/exec";
     const IS_STATIC = location.hostname.endsWith("github.io") || location.protocol === "file:";
 
+    let isSaving = false;
     async function saveReview(id, status, comment) {
-      let data = null;
-      if (IS_STATIC) {
-        const res = await fetch(GAS_SYNC_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ id, status, comment })
-        });
-        data = await res.json();
-      } else {
-        const res = await fetch("/api/review", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id, status, comment })
-        });
-        data = await res.json();
+      if (isSaving) return;
+      isSaving = true;
+      showToast("⏳ 保存中…");
+      document.querySelectorAll(".act-btn, .save-btn").forEach(b => { b.disabled = true; b.style.opacity = "0.6"; });
+      try {
+        let data = null;
+        if (IS_STATIC) {
+          const res = await fetch(GAS_SYNC_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ id, status, comment })
+          });
+          data = await res.json();
+        } else {
+          const res = await fetch("/api/review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, status, comment })
+          });
+          data = await res.json();
+        }
+        const item = allItems.find(x => x.id === id);
+        if (item && data && data.review) {
+          item.review_status = data.review.status;
+          item.comment = data.review.comment;
+          item.updated_at = data.review.updated_at;
+        }
+        render();
+        showToast(`「${statusLabel[status]}」で保存しました！`);
+      } catch (err) {
+        document.querySelectorAll(".act-btn, .save-btn").forEach(b => { b.disabled = false; b.style.opacity = "1"; });
+        showToast("⚠ 保存に失敗しました。通信を確認してもう一度お試しください。");
+      } finally {
+        isSaving = false;
       }
-      const item = allItems.find(x => x.id === id);
-      if (item && data && data.review) {
-        item.review_status = data.review.status;
-        item.comment = data.review.comment;
-        item.updated_at = data.review.updated_at;
-      }
-      render();
-      showToast(`「${statusLabel[status]}」で保存しました！`);
     }
 
     function selectItem(id, shouldScroll = false) {
