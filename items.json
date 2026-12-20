@@ -191,9 +191,9 @@
       "reel": null,
       "caption": "",
       "note_article": "",
-      "review_status": "pending",
+      "review_status": "approved",
       "comment": "",
-      "updated_at": "2026-12-20 23:13"
+      "updated_at": "2026-12-20 23:24"
     },
     {
       "id": "インスタ投稿_11_ハンドベル合奏__reel__04_ハンドベル合奏_たき火.mp4",
@@ -207,8 +207,8 @@
       "stories": [],
       "reel": {
         "name": "04_ハンドベル合奏_たき火.mp4",
-        "url": "./files/m_040.mp4?v=1797776147",
-        "poster": "./files/m_041.jpg?v=1797776147"
+        "url": "./files/m_040.mp4?v=1797776968",
+        "poster": "./files/m_041.jpg?v=1797776968"
       },
       "youtube": {
         "connected": true,
@@ -216,9 +216,9 @@
         "tags": "音楽セラピー, 音楽セラピスト, じゅんトレ, 高齢者レクリエーション, 埼玉県ふじみ野市"
       },
       "caption": "",
-      "review_status": "pending",
+      "review_status": "approved",
       "comment": "",
-      "updated_at": ""
+      "updated_at": "2026-12-20 23:22"
     },
     {
       "id": "インスタ投稿_01_表情筋トレーニング__carousel",
