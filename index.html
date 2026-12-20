@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>じゅんトレ｜スマホ試写室</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --ink: #2c2926;
+      --sub: #66605a;
+      --red: #c73633;
+      --green: #29734d;
+      --amber: #c9861c;
+      --border: #e8e1d8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 253, 249, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 15px; font-weight: 800; }
+    .progress-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f2ece4;
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .bucket-tabs {
+      max-width: 680px;
+      margin: 8px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .bucket-tab {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .bucket-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    /* 未承認タブ：件数があるときは赤く目立たせる */
+    .bucket-tab.has-unapproved { border-color: var(--red); color: var(--red); background: #fdecea; }
+    .bucket-tab.has-unapproved.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .unapproved-banner {
+      max-width: 680px;
+      margin: 8px auto 0;
+      display: none;
+      width: 100%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .unapproved-banner.show { display: block; }
+    .unapproved-banner.all-clear { background: #e6f4ec; color: var(--green); cursor: default; }
+    .pick-btn.needs-review { border-left: 5px solid var(--red); }
+    .pick-btn.needs-review.active { border-left-color: #ff8a80; }
+    .bucket-tag {
+      font-size: 10px;
+      font-weight: 700;
+      background: #f2ece4;
+      color: var(--sub);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 4px;
+    }
+    .overview-section { display: grid; gap: 12px; }
+    .overview-heading {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .overview-heading.reel { background: #fdecea; color: var(--red); }
+    .overview-heading.story { background: #eef2ff; color: #364fc7; }
+    .overview-heading.carousel { background: #e8f3ec; color: var(--green); }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .mini-card video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 320px;
+    }
+    .mini-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .mini-thumbs img {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .mini-thumbs.carousel-thumbs img {
+      aspect-ratio: 4 / 5;
+    }
+    .mini-title { font-size: 13px; font-weight: 800; margin: 0; }
+    .mini-sub { font-size: 11px; color: var(--sub); }
+    .mini-open-btn {
+      border: 1px solid var(--border);
+      background: #faf6f0;
+      color: var(--ink);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .empty-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    main {
+      max-width: 680px;
+      margin: 12px auto 64px;
+      padding: 0 12px;
+      display: grid;
+      gap: 14px;
+    }
+
+    /* Top Selector Boxes */
+    .selector-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .selector-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .selector-title.reel { color: var(--red); }
+    .selector-title.carousel { color: var(--green); }
+
+    .item-picker {
+      display: grid;
+      gap: 6px;
+    }
+    .pick-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fcfaf7;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .pick-btn.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+    .pick-btn.active .pick-sub { color: #e2dcd5; }
+    .pick-left { display: grid; gap: 2px; min-width: 0; }
+    .pick-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pick-sub { font-size: 11px; font-weight: 500; color: var(--sub); }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .st-pending { background: #e5dfd7; color: var(--ink); }
+    .st-approved { background: var(--green); color: #fff; }
+    .st-hold { background: var(--amber); color: #fff; }
+    .st-revise { background: var(--red); color: #fff; }
+
+    /* Detail Preview Card (Single Selected Item) */
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      width: 100%;
+      overflow: hidden;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: #faf6f0;
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .kind-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .kind-reel { background: #fdecea; color: var(--red); }
+    .kind-carousel { background: #e8f3ec; color: var(--green); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-title { font-size: 17px; font-weight: 800; margin: 0; word-break: break-word; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .pill-schedule { background: #f2ece4; color: var(--ink); }
+    .pill-ok { background: #e6f4ec; color: var(--green); }
+    .pill-warn { background: #fff3db; color: #9a5d00; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      margin: 12px 0 6px;
+    }
+    .strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    .strip img {
+      width: 82%;
+      max-width: 300px;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      cursor: pointer;
+    }
+    .strip.story img {
+      width: 60%;
+      max-width: 220px;
+      aspect-ratio: 9 / 16;
+    }
+
+    .reel-wrap {
+      display: flex;
+      justify-content: center;
+      background: #141312;
+      border-radius: 14px;
+      padding: 8px;
+    }
+    .reel-wrap video {
+      width: 100%;
+      max-width: 340px;
+      max-height: 68vh;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    details.cap-details {
+      margin-top: 12px;
+      background: #fcfaf7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+    details.cap-details summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .caption-text {
+      margin-top: 8px;
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .review-panel {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .act-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 11px 4px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .act-btn.selected-approved { background: var(--green); border-color: var(--green); color: #fff; }
+    .act-btn.selected-hold { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .act-btn.selected-revise { background: var(--red); border-color: var(--red); color: #fff; }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .save-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .save-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .saved-at { font-size: 11px; color: var(--sub); }
+    .selector-title.note { background: linear-gradient(135deg, #2cb696, #1d8f74); color: #fff; }
+    .overview-heading.note { background: linear-gradient(135deg, #2cb696, #1d8f74); color: #fff; }
+    .kind-note { background: #e3f7f2; color: #167a63; }
+    .yt-box {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #fff5f5;
+      border: 1.5px solid #f5c2c2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .yt-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      color: #c4302b;
+      margin-bottom: 6px;
+    }
+    .yt-badge-ok { background: #e6f4ea; color: #1e7e34; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .yt-badge-wait { background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .note-cover-wrap img { width: 100%; max-width: 360px; border-radius: 14px; display: block; margin: 0 auto 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .copy-note-btn {
+      margin-top: 8px;
+      background: #2cb696;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">じゅんトレ</span>
+        <h1>スマホ試写室</h1>
+      </div>
+      <span class="progress-pill" id="progress-pill">読込中...</span>
+    </div>
+    <div class="bucket-tabs">
+      <button class="bucket-tab active" data-bucket="overview" id="tab-overview">📋 投稿予定 一覧</button>
+      <button class="bucket-tab" data-bucket="unapproved" id="tab-unapproved">⏳ 未承認 (0)</button>
+      <button class="bucket-tab" data-bucket="new" id="tab-new">🆕 新着 (0)</button>
+      <button class="bucket-tab" data-bucket="scheduled" id="tab-scheduled">📦 予約済み個別 (0)</button>
+    </div>
+    <button class="unapproved-banner" id="unapproved-banner" onclick="goUnapproved()"></button>
+  </header>
+
+  <main>
+    <section class="selector-box" id="reel-box">
+      <div class="selector-title reel"><span>🎬 リール＆YouTubeショートを選ぶ</span><span id="reel-count">0本</span></div>
+      <div class="item-picker" id="reel-picker"></div>
+    </section>
+
+    <section class="selector-box" id="carousel-box">
+      <div class="selector-title carousel"><span>📷 カルーセル＆ストーリーを選ぶ</span><span id="carousel-count">0件</span></div>
+      <div class="item-picker" id="carousel-picker"></div>
+    </section>
+
+    <section class="selector-box" id="note-box">
+      <div class="selector-title note"><span>📖 note 啓蒙コラムを選ぶ</span><span id="note-count">0本</span></div>
+      <div class="item-picker" id="note-picker"></div>
+    </section>
+
+    <div id="detail-area"></div>
+  </main>
+
+  <div id="toast">保存しました！</div>
+
+  <script>
+    let allItems = [];
+    let currentBucket = "overview";
+    let selectedId = null;
+
+    const statusLabel = {
+      pending: "未確認",
+      approved: "承認済み",
+      hold: "保留",
+      revise: "要修正"
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    const GAS_SYNC_URL = "https://script.google.com/macros/s/AKfycbxnlv9J4jse7OucYRhF9d0tPGPjWVdeY6TZaz3ZrruVUC08tAzsyVzs5ljG6Xj7ibBhIQ/exec";
+    const IS_STATIC = location.hostname.endsWith("github.io") || location.protocol === "file:";
+
+    async function saveReview(id, status, comment) {
+      let data = null;
+      if (IS_STATIC) {
+        const res = await fetch(GAS_SYNC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ id, status, comment })
+        });
+        data = await res.json();
+      } else {
+        const res = await fetch("/api/review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, status, comment })
+        });
+        data = await res.json();
+      }
+      const item = allItems.find(x => x.id === id);
+      if (item && data && data.review) {
+        item.review_status = data.review.status;
+        item.comment = data.review.comment;
+        item.updated_at = data.review.updated_at;
+      }
+      render();
+      showToast(`「${statusLabel[status]}」で保存しました！`);
+    }
+
+    function selectItem(id, shouldScroll = false) {
+      selectedId = id;
+      render();
+      if (shouldScroll) {
+        document.getElementById("detail-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function pickerButtonHTML(it) {
+      const st = it.review_status || "pending";
+      const active = it.id === selectedId ? "active" : "";
+      const needs = st !== "approved" ? "needs-review" : "";
+      const safeId = it.id.replace(/'/g, "\\'");
+      const tag = currentBucket === "unapproved"
+        ? `<span class="bucket-tag">${it.bucket === "new" ? "新着" : "予約済み"}</span>`
+        : "";
+      return `
+        <button class="pick-btn ${active} ${needs}" onclick="selectItem('${safeId}', true)">
+          <div class="pick-left">
+            <span class="pick-name">${tag}${it.title}</span>
+            <span class="pick-sub">📅 ${it.schedule}</span>
+          </div>
+          <span class="badge st-${st}">${statusLabel[st]}</span>
+        </button>
+      `;
+    }
+
+    function renderOverview() {
+      const sched = allItems.filter(x => x.bucket === "scheduled");
+      const reels = allItems.filter(x => x.kind === "reel");
+      const carousels = sched.filter(x => x.kind === "carousel");
+      const allNotes = allItems.filter(x => x.kind === "note");
+      document.getElementById("reel-box").style.display = "none";
+      document.getElementById("carousel-box").style.display = "none";
+      document.getElementById("note-box").style.display = "none";
+      document.getElementById("progress-pill").textContent = `動画 ${reels.length}本 / note ${allNotes.length}本`;
+
+      const reelCards = reels.map(it => {
+        const safeId = it.id.replace(/'/g, "\\'");
+        const yt = it.youtube || {};
+        return `
+          <div class="mini-card">
+            <video controls playsinline preload="none" ${it.reel.poster ? `poster="${it.reel.poster}"` : ""} src="${it.reel.url}"></video>
+            <div class="mini-title">${it.title}</div>
+            <div class="mini-sub">📅 ${it.schedule}</div>
+            <div class="mini-sub" style="color:#c4302b;font-weight:700;">▶ YouTubeショート：${yt.connected ? '✅ API連携済み' : '⏳ 未連携'}</div>
+            <button class="mini-open-btn" onclick="openNoteDetail('${safeId}', '${it.bucket}')">YouTubeタイトル・詳細を見る →</button>
+          </div>
+        `;
+      }).join("");
+
+      const storyCards = carousels.filter(it => it.stories.length).map(it => {
+        const safeId = it.id.replace(/'/g, "\\'");
+        return `
+          <div class="mini-card">
+            <div class="mini-thumbs">
+              ${it.stories.map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}
+            </div>
+            <div class="mini-title">${it.title}</div>
+            <div class="mini-sub">📅 ${it.schedule}（ストーリー${it.stories.length}枚）</div>
+            <button class="mini-open-btn" onclick="openInDetail('${safeId}')">詳細・承認画面へ →</button>
+          </div>
+        `;
+      }).join("");
+
+      const carouselCards = carousels.filter(it => it.carousel.length).map(it => {
+        const safeId = it.id.replace(/'/g, "\\'");
+        return `
+          <div class="mini-card">
+            <div class="mini-thumbs carousel-thumbs">
+              ${it.carousel.slice(0, 3).map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}
+            </div>
+            <div class="mini-title">${it.title}</div>
+            <div class="mini-sub">📅 ${it.schedule}（全${it.carousel.length}枚）${it.copyright_status === 'warn' ? ' ⚠歌詞ぼかし推奨' : ''}</div>
+            <button class="mini-open-btn" onclick="openInDetail('${safeId}')">全${it.carousel.length}枚・キャプションを見る →</button>
+          </div>
+        `;
+      }).join("");
+
+      const noteCards = allNotes.map(it => {
+        const safeId = it.id.replace(/'/g, "\\'");
+        const st = it.review_status || "pending";
+        return `
+          <div class="mini-card">
+            ${it.carousel.length ? `<div class="mini-thumbs carousel-thumbs"><img src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : ""}
+            <div class="mini-title">${it.note_title || it.title}</div>
+            <div class="mini-sub">📖 note啓蒙コラム（${statusLabel[st]}）</div>
+            <button class="mini-open-btn" onclick="openNoteDetail('${safeId}', '${it.bucket}')">記事本文・承認画面へ →</button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("detail-area").innerHTML = `
+        <div class="overview-section">
+          <div class="overview-heading reel"><span>🎬 投稿予定のリール＆YouTubeショート</span><span>${reels.length}本</span></div>
+          <div class="overview-grid">${reelCards}</div>
+        </div>
+        ${allNotes.length ? `
+        <div class="overview-section" style="margin-top:18px;">
+          <div class="overview-heading note"><span>📖 note 啓蒙コラム（下書き自動保存候補）</span><span>${allNotes.length}本</span></div>
+          <div class="overview-grid">${noteCards}</div>
+        </div>` : ""}
+        <div class="overview-section" style="margin-top:18px;">
+          <div class="overview-heading story"><span>📱 投稿予定のストーリーズ</span><span>${carousels.length}セット</span></div>
+          <div class="overview-grid">${storyCards}</div>
+        </div>
+        <div class="overview-section" style="margin-top:18px;">
+          <div class="overview-heading carousel"><span>📷 投稿予定のカルーセル投稿</span><span>${carousels.length}本</span></div>
+          <div class="overview-grid">${carouselCards}</div>
+        </div>
+      `;
+    }
+
+    window.openNoteDetail = (id, bucket) => {
+      currentBucket = bucket || "new";
+      selectedId = id;
+      document.querySelectorAll(".bucket-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.bucket === currentBucket);
+      });
+      render();
+      document.getElementById("detail-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.openInDetail = (id) => {
+      currentBucket = "scheduled";
+      selectedId = id;
+      document.querySelectorAll(".bucket-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.bucket === "scheduled");
+      });
+      render();
+      document.getElementById("detail-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    function render() {
+      const newCount = allItems.filter(x => x.bucket === "new").length;
+      const schedCount = allItems.filter(x => x.bucket === "scheduled").length;
+      document.getElementById("tab-new").textContent = `🆕 新着 (${newCount})`;
+      document.getElementById("tab-scheduled").textContent = `📦 予約済み個別 (${schedCount})`;
+
+      // 未承認（未確認・保留・要修正）を集計して、タブとバナーで目立たせる
+      const unapproved = allItems.filter(isUnapproved);
+      const tabUn = document.getElementById("tab-unapproved");
+      tabUn.textContent = `⏳ 未承認 (${unapproved.length})`;
+      tabUn.classList.toggle("has-unapproved", unapproved.length > 0);
+      const banner = document.getElementById("unapproved-banner");
+      if (unapproved.length > 0) {
+        const cnt = s => unapproved.filter(x => (x.review_status || "pending") === s).length;
+        const parts = [["pending", "未確認"], ["hold", "保留"], ["revise", "要修正"]]
+          .filter(([s]) => cnt(s) > 0).map(([s, l]) => `${l}${cnt(s)}`);
+        banner.textContent = `⚠ 未承認が ${unapproved.length}件 あります（${parts.join("・")}）→ タップして確認`;
+        banner.className = "unapproved-banner show";
+      } else {
+        banner.textContent = "✅ 未承認はありません（すべて承認済み）";
+        banner.className = "unapproved-banner show all-clear";
+      }
+
+      if (currentBucket === "overview") {
+        renderOverview();
+        return;
+      }
+
+      const scoped = currentBucket === "unapproved"
+        ? allItems.filter(isUnapproved)
+        : allItems.filter(x => x.bucket === currentBucket);
+      const reels = scoped.filter(x => x.kind === "reel");
+      const carousels = scoped.filter(x => x.kind === "carousel");
+      const notes = scoped.filter(x => x.kind === "note");
+      const approvedCount = scoped.filter(x => x.review_status === "approved").length;
+
+      document.getElementById("progress-pill").textContent = `承認 ${approvedCount} / ${scoped.length}`;
+      document.getElementById("reel-count").textContent = `${reels.length}本`;
+      document.getElementById("carousel-count").textContent = `${carousels.length}件`;
+      document.getElementById("note-count").textContent = `${notes.length}本`;
+
+      document.getElementById("reel-box").style.display = reels.length ? "" : "none";
+      document.getElementById("carousel-box").style.display = carousels.length ? "" : "none";
+      document.getElementById("note-box").style.display = notes.length ? "" : "none";
+
+      if (!scoped.length && currentBucket === "unapproved") {
+        document.getElementById("detail-area").innerHTML = `
+          <div class="empty-box">
+            <strong>🎉 未承認の投稿候補はありません</strong><br /><br />
+            すべて「✅ 承認」済みです。新しい候補が届くと、ここに自動で並びます♪
+          </div>
+        `;
+        return;
+      }
+
+      if (!scoped.length) {
+        document.getElementById("detail-area").innerHTML = `
+          <div class="empty-box">
+            <strong>🆕 新着の投稿候補はまだありません</strong><br /><br />
+            Googleドライブの「01_動画アップロード」に新しい動画が上がると、ここに自動で届きます♪<br />
+            （※これまでの6テーマ・リール動画は上の「📦 投稿予約済み」タブからいつでも見返せます）
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById("reel-picker").innerHTML = reels.map(pickerButtonHTML).join("");
+      document.getElementById("carousel-picker").innerHTML = carousels.map(pickerButtonHTML).join("");
+      document.getElementById("note-picker").innerHTML = notes.map(pickerButtonHTML).join("");
+
+      const ordered = [...reels, ...carousels, ...notes];
+      const idx = Math.max(0, ordered.findIndex(x => x.id === selectedId));
+      const it = ordered[idx];
+      if (!it) return;
+      selectedId = it.id;
+
+      const prevId = idx > 0 ? ordered[idx - 1].id.replace(/'/g, "\\'") : null;
+      const nextId = idx < ordered.length - 1 ? ordered[idx + 1].id.replace(/'/g, "\\'") : null;
+
+      const st = it.review_status || "pending";
+      let mediaHTML = "";
+      if (it.kind === "reel" && it.reel) {
+        const yt = it.youtube || {};
+        const ytHtml = `
+          <div class="yt-box">
+            <div class="yt-box-head">
+              <span>▶ YouTubeショート 同時投稿プレビュー</span>
+              <span class="${yt.connected ? 'yt-badge-ok' : 'yt-badge-wait'}">${yt.connected ? '✅ API連携済み' : '⏳ 初回API認証待ち'}</span>
+            </div>
+            <div><strong>タイトル：</strong>${(yt.title || it.title).replace(/</g, "&lt;")}</div>
+            <div><strong>タグ：</strong>${(yt.tags || "").replace(/</g, "&lt;")}</div>
+          </div>
+        `;
+        mediaHTML = `
+          <div class="reel-wrap">
+            <video controls playsinline preload="none" ${it.reel.poster ? `poster="${it.reel.poster}"` : ""} src="${it.reel.url}"></video>
+          </div>
+          ${ytHtml}
+        `;
+      } else if (it.kind === "note") {
+        const cover = it.carousel.length ? `<div class="section-label">見出し画像（表紙）</div><div class="note-cover-wrap"><img src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : "";
+        mediaHTML = cover;
+      } else {
+        const cHtml = it.carousel.length ? `
+          <div class="section-label">カルーセル（${it.carousel.length}枚・横にスワイプ）</div>
+          <div class="strip">${it.carousel.map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}</div>
+        ` : "";
+        const sHtml = it.stories.length ? `
+          <div class="section-label">ストーリー（${it.stories.length}枚・横にスワイプ）</div>
+          <div class="strip story">${it.stories.map(u => `<img src="${u}" onclick="window.open('${u}','_blank')" />`).join("")}</div>
+        ` : "";
+        mediaHTML = cHtml + sHtml;
+      }
+
+      const capHtml = it.caption ? `
+        <details class="cap-details" open>
+          <summary>📝 Instagram 投稿キャプション案</summary>
+          <div class="caption-text">${it.caption.replace(/</g, "&lt;")}</div>
+        </details>
+      ` : "";
+      const noteHtml = it.note_article ? `
+        <details class="cap-details" ${it.kind === "note" ? "open" : ""}>
+          <summary>📖 note 啓蒙コラム案（承認後に毎日19時自動公開）</summary>
+          <div class="caption-text" id="note-body-text">${it.note_article.replace(/</g, "&lt;")}</div>
+          <button class="copy-note-btn" onclick="copyNoteArticle()">📋 記事本文をコピー</button>
+        </details>
+      ` : "";
+
+      const kindClass = it.kind === 'reel' ? 'kind-reel' : (it.kind === 'note' ? 'kind-note' : 'kind-carousel');
+      const kindLabel = it.kind === 'reel' ? '🎬 リール＆YouTubeショート' : (it.kind === 'note' ? '📖 note 啓蒙コラム' : '📷 カルーセル＆ストーリー');
+
+      const safeId = it.id.replace(/'/g, "\\'");
+      const quickNoteReview = it.kind === "note" ? `
+          <div class="review-panel" style="margin-top:0; margin-bottom:14px; padding-top:0; border-top:none;">
+            <div class="btn-group">
+              <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">✅ 承認</button>
+              <button class="act-btn ${st === 'hold' ? 'selected-hold' : ''}" onclick="setDecision('${safeId}', 'hold')">⏸ 保留</button>
+              <button class="act-btn ${st === 'revise' ? 'selected-revise' : ''}" onclick="setDecision('${safeId}', 'revise')">✏️ 要修正</button>
+            </div>
+          </div>
+      ` : "";
+      document.getElementById("detail-area").innerHTML = `
+        <section class="card">
+          <div class="nav-bar">
+            <button class="nav-btn" ${prevId ? `onclick="selectItem('${prevId}', false)"` : "disabled"}>← 前へ</button>
+            <span class="kind-pill ${kindClass}">${kindLabel} (${idx + 1}/${ordered.length})</span>
+            <button class="nav-btn" ${nextId ? `onclick="selectItem('${nextId}', false)"` : "disabled"}>次へ →</button>
+          </div>
+          <div class="card-top">
+            <h2 class="card-title">${it.title}</h2>
+            <span class="badge st-${st}">${statusLabel[st]}</span>
+          </div>
+          <div class="meta-row">
+            <span class="pill pill-schedule">📅 ${it.schedule}</span>
+            <span class="pill ${it.copyright_status === 'ok' ? 'pill-ok' : 'pill-warn'}">${it.copyright_status === 'ok' ? '✅' : '⚠'} ${it.copyright_note}</span>
+          </div>
+          ${quickNoteReview}
+          ${mediaHTML}
+          ${capHtml}
+          ${noteHtml}
+          <div class="review-panel">
+            <div class="btn-group">
+              <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">✅ 承認</button>
+              <button class="act-btn ${st === 'hold' ? 'selected-hold' : ''}" onclick="setDecision('${safeId}', 'hold')">⏸ 保留</button>
+              <button class="act-btn ${st === 'revise' ? 'selected-revise' : ''}" onclick="setDecision('${safeId}', 'revise')">✏️ 要修正</button>
+            </div>
+            <textarea id="memo-active" placeholder="修正コメントやメモを入力（例：BGMを小さく、背景歌詞をぼかして 等）">${it.comment || ""}</textarea>
+            <div class="save-row">
+              <button class="save-btn" onclick="saveOnlyComment('${safeId}')">コメント保存</button>
+              <span class="saved-at">${it.updated_at ? `更新: ${it.updated_at}` : ""}</span>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function isUnapproved(x) {
+      return (x.review_status || "pending") !== "approved";
+    }
+
+    window.goUnapproved = () => {
+      if (!allItems.some(isUnapproved)) return;
+      currentBucket = "unapproved";
+      selectedId = null;
+      document.querySelectorAll(".bucket-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.bucket === "unapproved");
+      });
+      render();
+    };
+
+    window.copyNoteArticle = () => {
+      const txt = document.getElementById("note-body-text")?.innerText || "";
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(() => showToast("note記事をコピーしました！"));
+    };
+    window.selectItem = selectItem;
+    window.setDecision = (id, status) => {
+      const memo = document.getElementById("memo-active")?.value || "";
+      saveReview(id, status, memo);
+    };
+    window.saveOnlyComment = (id) => {
+      const item = allItems.find(x => x.id === id);
+      const memo = document.getElementById("memo-active")?.value || "";
+      saveReview(id, item?.review_status || "pending", memo);
+    };
+
+    document.querySelectorAll(".bucket-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bucket-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBucket = btn.dataset.bucket;
+        selectedId = null;
+        render();
+      });
+    });
+
+    async function init() {
+      if (IS_STATIC) {
+        const [itemsRes, gasRes] = await Promise.all([
+          fetch("./items.json", { cache: "no-store" }),
+          fetch(GAS_SYNC_URL, { cache: "no-store" }).catch(() => null)
+        ]);
+        const data = await itemsRes.json();
+        allItems = data.items || [];
+        if (gasRes && gasRes.ok) {
+          try {
+            const gData = await gasRes.json();
+            const remote = gData.reviews || {};
+            allItems.forEach(it => {
+              if (remote[it.id]) {
+                it.review_status = remote[it.id].status || it.review_status;
+                it.comment = remote[it.id].comment || "";
+                it.updated_at = remote[it.id].updated_at || "";
+              }
+            });
+          } catch (e) {}
+        }
+      } else {
+        const res = await fetch("/api/items");
+        const data = await res.json();
+        allItems = data.items || [];
+      }
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>
