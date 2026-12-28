@@ -862,7 +862,7 @@
       const quickNoteReview = it.kind === "note" ? `
           <div class="review-panel" style="margin-top:0; margin-bottom:14px; padding-top:0; border-top:none;">
             <div class="btn-group">
-              <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">✅ 承認</button>
+              <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">${st === 'approved' ? '✅ 承認済み (取消)' : '✅ 承認'}</button>
               <button class="act-btn ${st === 'hold' ? 'selected-hold' : ''}" onclick="setDecision('${safeId}', 'hold')">⏸ 保留</button>
               <button class="act-btn ${st === 'revise' ? 'selected-revise' : ''}" onclick="setDecision('${safeId}', 'revise')">✏️ 要修正</button>
             </div>
@@ -889,7 +889,7 @@
           ${noteHtml}
           <div class="review-panel">
             <div class="btn-group">
-              <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">✅ 承認</button>
+              <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">${st === 'approved' ? '✅ 承認済み (取消)' : '✅ 承認'}</button>
               <button class="act-btn ${st === 'hold' ? 'selected-hold' : ''}" onclick="setDecision('${safeId}', 'hold')">⏸ 保留</button>
               <button class="act-btn ${st === 'revise' ? 'selected-revise' : ''}" onclick="setDecision('${safeId}', 'revise')">✏️ 要修正</button>
             </div>
@@ -924,8 +924,11 @@
     };
     window.selectItem = selectItem;
     window.setDecision = (id, status) => {
+      const item = allItems.find(x => x.id === id);
+      const current = item?.review_status || "pending";
+      const nextStatus = (current === status) ? "pending" : status;
       const memo = document.getElementById("memo-active")?.value || "";
-      saveReview(id, status, memo);
+      saveReview(id, nextStatus, memo);
     };
     window.saveOnlyComment = (id) => {
       const item = allItems.find(x => x.id === id);
