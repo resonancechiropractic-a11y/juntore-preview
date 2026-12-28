@@ -164,6 +164,14 @@
     .mini-thumbs.carousel-thumbs img {
       aspect-ratio: 4 / 5;
     }
+    .mini-thumbs.note-thumbs {
+      grid-template-columns: 1fr;
+    }
+    .mini-thumbs.note-thumbs img {
+      aspect-ratio: 1280 / 670;
+      object-fit: contain;
+      background: #fff;
+    }
     .mini-title { font-size: 13px; font-weight: 800; margin: 0; }
     .mini-sub { font-size: 11px; color: var(--sub); }
     .mini-open-btn {
@@ -678,7 +686,7 @@
         const st = it.review_status || "pending";
         return `
           <div class="mini-card">
-            ${it.carousel.length ? `<div class="mini-thumbs carousel-thumbs"><img loading="lazy" decoding="async" src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : ""}
+            ${it.carousel.length ? `<div class="mini-thumbs note-thumbs"><img loading="lazy" decoding="async" src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : ""}
             <div class="mini-title">${it.note_title || it.title}</div>
             <div class="mini-sub">📖 note啓蒙コラム（${statusLabel[st]}）</div>
             <button class="mini-open-btn" onclick="openNoteDetail('${safeId}', '${it.bucket}')">記事本文・承認画面へ →</button>
