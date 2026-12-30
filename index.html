@@ -450,6 +450,18 @@
     .selector-title.note { background: linear-gradient(135deg, #2cb696, #1d8f74); color: #fff; }
     .overview-heading.note { background: linear-gradient(135deg, #2cb696, #1d8f74); color: #fff; }
     .kind-note { background: #e3f7f2; color: #167a63; }
+    .kind-comment { background: #e8eefc; color: #2b4c9b; }
+    .selector-title.comment { background: linear-gradient(135deg, #4b6cb7, #2b4c9b); color: #fff; }
+    .comment-thread-box { display: grid; gap: 12px; margin-bottom: 14px; }
+    .reader-comment-card {
+      background: #f8f5f0; border-left: 4px solid #8a7e72; border-radius: 12px; padding: 12px 14px;
+    }
+    .reply-draft-card {
+      background: #f2f7f4; border-left: 4px solid var(--green); border-radius: 12px; padding: 12px 14px;
+    }
+    .comment-card-head { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .comment-card-body { font-size: 14px; line-height: 1.65; white-space: pre-wrap; color: var(--ink); }
+    .article-ref-link { display: inline-block; font-size: 12px; color: #2b4c9b; text-decoration: none; font-weight: 700; margin-bottom: 6px; word-break: break-all; }
     .yt-box {
       margin: 12px 0;
       padding: 12px 14px;
@@ -513,6 +525,7 @@
     </div>
     <div class="bucket-tabs">
       <button class="bucket-tab active" data-bucket="overview" id="tab-overview">📋 投稿予定 一覧</button>
+      <button class="bucket-tab" data-bucket="comments" id="tab-comments">💬 コメント返信 (0)</button>
       <button class="bucket-tab" data-bucket="unapproved" id="tab-unapproved">⏳ 未承認 (0)</button>
       <button class="bucket-tab" data-bucket="new" id="tab-new">🆕 新着 (0)</button>
       <button class="bucket-tab" data-bucket="scheduled" id="tab-scheduled">📦 予約済み個別 (0)</button>
@@ -521,6 +534,11 @@
   </header>
 
   <main>
+    <section class="selector-box" id="comment-box">
+      <div class="selector-title comment"><span>💬 コメント返信案を選ぶ</span><span id="comment-count">0件</span></div>
+      <div class="item-picker" id="comment-picker"></div>
+    </section>
+
     <section class="selector-box" id="reel-box">
       <div class="selector-title reel"><span>🎬 リール＆YouTubeショートを選ぶ</span><span id="reel-count">0本</span></div>
       <div class="item-picker" id="reel-picker"></div>
@@ -616,7 +634,7 @@
       const needs = st !== "approved" ? "needs-review" : "";
       const safeId = it.id.replace(/'/g, "\\'");
       const tag = currentBucket === "unapproved"
-        ? `<span class="bucket-tag">${it.bucket === "new" ? "新着" : "予約済み"}</span>`
+        ? `<span class="bucket-tag">${it.bucket === "comments" ? "返信" : (it.bucket === "new" ? "新着" : "予約済み")}</span>`
         : "";
       return `
         <button class="pick-btn ${active} ${needs}" onclick="selectItem('${safeId}', true)">
@@ -634,6 +652,7 @@
       const reels = allItems.filter(x => x.kind === "reel");
       const carousels = sched.filter(x => x.kind === "carousel");
       const allNotes = allItems.filter(x => x.kind === "note");
+      document.getElementById("comment-box").style.display = "none";
       document.getElementById("reel-box").style.display = "none";
       document.getElementById("carousel-box").style.display = "none";
       document.getElementById("note-box").style.display = "none";
@@ -736,8 +755,12 @@
     };
 
     function render() {
+      const commentCount = allItems.filter(x => x.kind === "comment_reply").length;
       const newCount = allItems.filter(x => x.bucket === "new").length;
       const schedCount = allItems.filter(x => x.bucket === "scheduled").length;
+      const tabCom = document.getElementById("tab-comments");
+      tabCom.textContent = `💬 コメント返信 (${commentCount})`;
+      tabCom.classList.toggle("has-unapproved", commentCount > 0);
       document.getElementById("tab-new").textContent = `🆕 新着 (${newCount})`;
       document.getElementById("tab-scheduled").textContent = `📦 予約済み個別 (${schedCount})`;
 
@@ -766,16 +789,19 @@
       const scoped = currentBucket === "unapproved"
         ? allItems.filter(isUnapproved)
         : allItems.filter(x => x.bucket === currentBucket);
+      const commentItems = scoped.filter(x => x.kind === "comment_reply");
       const reels = scoped.filter(x => x.kind === "reel");
       const carousels = scoped.filter(x => x.kind === "carousel");
       const notes = scoped.filter(x => x.kind === "note");
       const approvedCount = scoped.filter(x => x.review_status === "approved").length;
 
       document.getElementById("progress-pill").textContent = `承認 ${approvedCount} / ${scoped.length}`;
+      document.getElementById("comment-count").textContent = `${commentItems.length}件`;
       document.getElementById("reel-count").textContent = `${reels.length}本`;
       document.getElementById("carousel-count").textContent = `${carousels.length}件`;
       document.getElementById("note-count").textContent = `${notes.length}本`;
 
+      document.getElementById("comment-box").style.display = commentItems.length ? "" : "none";
       document.getElementById("reel-box").style.display = reels.length ? "" : "none";
       document.getElementById("carousel-box").style.display = carousels.length ? "" : "none";
       document.getElementById("note-box").style.display = notes.length ? "" : "none";
@@ -785,6 +811,16 @@
           <div class="empty-box">
             <strong>🎉 未承認の投稿候補はありません</strong><br /><br />
             すべて「✅ 承認」済みです。新しい候補が届くと、ここに自動で並びます♪
+          </div>
+        `;
+        return;
+      }
+
+      if (!scoped.length && currentBucket === "comments") {
+        document.getElementById("detail-area").innerHTML = `
+          <div class="empty-box">
+            <strong>💬 未返信のコメントはありません</strong><br /><br />
+            note・Instagram・YouTube に新しいコメントが届くと、ここに返信案が自動で届きます♪
           </div>
         `;
         return;
@@ -801,11 +837,12 @@
         return;
       }
 
+      document.getElementById("comment-picker").innerHTML = commentItems.map(pickerButtonHTML).join("");
       document.getElementById("reel-picker").innerHTML = reels.map(pickerButtonHTML).join("");
       document.getElementById("carousel-picker").innerHTML = carousels.map(pickerButtonHTML).join("");
       document.getElementById("note-picker").innerHTML = notes.map(pickerButtonHTML).join("");
 
-      const ordered = [...reels, ...carousels, ...notes];
+      const ordered = [...commentItems, ...reels, ...carousels, ...notes];
       const idx = Math.max(0, ordered.findIndex(x => x.id === selectedId));
       const it = ordered[idx];
       if (!it) return;
@@ -833,6 +870,24 @@
             <video controls playsinline preload="none" ${it.reel.poster ? `poster="${it.reel.poster}"` : ""} src="${it.reel.url}"></video>
           </div>
           ${ytHtml}
+        `;
+      } else if (it.kind === "comment_reply") {
+        const esc = s => (s || "").replace(/</g, "&lt;");
+        const linkHtml = it.article_url
+          ? `<a class="article-ref-link" href="${it.article_url}" target="_blank" rel="noopener">🔗 ${esc(it.article_title || it.article_url)} ↗</a>`
+          : (it.article_title ? `<div class="article-ref-link">📖 ${esc(it.article_title)}</div>` : "");
+        mediaHTML = `
+          <div class="comment-thread-box">
+            ${linkHtml}
+            <div class="reader-comment-card">
+              <div class="comment-card-head"><span>👤 ${esc(it.author)} さんのコメント</span><span>${esc(it.schedule)}</span></div>
+              <div class="comment-card-body">${esc(it.original_comment)}</div>
+            </div>
+            <div class="reply-draft-card">
+              <div class="comment-card-head"><span>🎵 じゅんトレ™ 返信案（承認後に自動投稿）</span></div>
+              <div class="comment-card-body">${esc(it.proposed_reply)}</div>
+            </div>
+          </div>
         `;
       } else if (it.kind === "note") {
         const cover = it.carousel.length ? `<div class="section-label">見出し画像（表紙）</div><div class="note-cover-wrap"><img loading="lazy" decoding="async" src="${it.carousel[0]}" onclick="window.open('${it.carousel[0]}','_blank')" /></div>` : "";
@@ -863,11 +918,11 @@
         </details>
       ` : "";
 
-      const kindClass = it.kind === 'reel' ? 'kind-reel' : (it.kind === 'note' ? 'kind-note' : 'kind-carousel');
-      const kindLabel = it.kind === 'reel' ? '🎬 リール＆YouTubeショート' : (it.kind === 'note' ? '📖 note 啓蒙コラム' : '📷 カルーセル＆ストーリー');
+      const kindClass = it.kind === 'reel' ? 'kind-reel' : (it.kind === 'note' ? 'kind-note' : (it.kind === 'comment_reply' ? 'kind-comment' : 'kind-carousel'));
+      const kindLabel = it.kind === 'reel' ? '🎬 リール＆YouTubeショート' : (it.kind === 'note' ? '📖 note 啓蒙コラム' : (it.kind === 'comment_reply' ? `💬 ${it.platform_label || ''} コメント返信` : '📷 カルーセル＆ストーリー'));
 
       const safeId = it.id.replace(/'/g, "\\'");
-      const quickNoteReview = it.kind === "note" ? `
+      const quickNoteReview = (it.kind === "note" || it.kind === "comment_reply") ? `
           <div class="review-panel" style="margin-top:0; margin-bottom:14px; padding-top:0; border-top:none;">
             <div class="btn-group">
               <button class="act-btn ${st === 'approved' ? 'selected-approved' : ''}" onclick="setDecision('${safeId}', 'approved')">${st === 'approved' ? '✅ 承認済み (取消)' : '✅ 承認'}</button>
