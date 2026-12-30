@@ -465,6 +465,56 @@
       "review_status": "approved",
       "comment": "",
       "updated_at": "2026-12-30 19:42"
+    },
+    {
+      "id": "インスタ投稿_30_イオンタウンふじみ野_コンサート__carousel",
+      "bucket": "new",
+      "kind": "carousel",
+      "title": "30_イオンタウンふじみ野_コンサート",
+      "schedule": "新着候補",
+      "copyright_status": "ok",
+      "copyright_note": "確認済み",
+      "carousel": [
+        "./files/m_087.jpg?v=1798637197",
+        "./files/m_088.jpg?v=1798637199",
+        "./files/m_089.jpg?v=1798637200",
+        "./files/m_090.jpg?v=1798637202"
+      ],
+      "stories": [
+        "./files/m_091.jpg?v=1798637204",
+        "./files/m_092.jpg?v=1798637206"
+      ],
+      "reel": null,
+      "caption": "イオンタウンふじみ野で行われた秋のコンサートより🪈🍂\n\nワインカラーのロングドレスに身を包み、紅葉を飾った譜面台と一緒に、フルートの生演奏をお届けしました✨\n\n買い物途中に足を止めてくださった皆さま、あたたかな拍手をくださった皆さま、本当にありがとうございました😊\n\n──────────\n🎵 音楽セラピー「じゅんトレ™」（代表：中込 じゅん）\n埼玉県ふじみ野市・東京都杉並区を中心に、高齢者施設・シニアサロン・地域イベント・商業施設コンサート等へ出演しています。\n\n🌐 公式HP：https://powerplate-news.com/juntore/\n✉️ お問い合わせ：pc203nhosslednem@yahoo.co.jp\n📱 Instagram DM（@jun.music0203）からもお気軽にどうぞ！\n\n#音楽セラピー #じゅんトレ #イオンタウンふじみ野 #ふじみ野市 #フルート生演奏 #秋のコンサート #ロングドレス #音楽セラピスト #地域イベント",
+      "note_article": "",
+      "review_status": "pending",
+      "comment": "",
+      "updated_at": ""
+    },
+    {
+      "id": "インスタ投稿_30_イオンタウンふじみ野_コンサート__reel__05_イオンタウンふじみ野_フルート生演奏.mp4",
+      "bucket": "new",
+      "kind": "reel",
+      "title": "05_イオンタウンふじみ野_フルート生演奏",
+      "schedule": "リール＆YouTubeショート候補",
+      "copyright_status": "ok",
+      "copyright_note": "著作権クリア（生演奏 / オリジナルBGM）",
+      "carousel": [],
+      "stories": [],
+      "reel": {
+        "name": "05_イオンタウンふじみ野_フルート生演奏.mp4",
+        "url": "./files/m_093.mp4?v=1798637190",
+        "poster": "./files/m_094.jpg?v=1798637194"
+      },
+      "youtube": {
+        "connected": true,
+        "title": "【じゅんトレ】イオンタウンふじみ野｜フルート生演奏 #Shorts",
+        "tags": "音楽セラピー, 音楽セラピスト, じゅんトレ, 高齢者レクリエーション, 埼玉県ふじみ野市"
+      },
+      "caption": "イオンタウンふじみ野で行われた秋のコンサートより🪈🍂\n\nワインカラーのロングドレスに身を包み、紅葉を飾った譜面台と一緒に、フルートの生演奏をお届けしました✨\n\n買い物途中に足を止めてくださった皆さま、あたたかな拍手をくださった皆さま、本当にありがとうございました😊\n\n──────────\n🎵 音楽セラピー「じゅんトレ™」（代表：中込 じゅん）\n埼玉県ふじみ野市・東京都杉並区を中心に、高齢者施設・シニアサロン・地域イベント・商業施設コンサート等へ出演しています。\n\n🌐 公式HP：https://powerplate-news.com/juntore/\n✉️ お問い合わせ：pc203nhosslednem@yahoo.co.jp\n📱 Instagram DM（@jun.music0203）からもお気軽にどうぞ！\n\n#音楽セラピー #じゅんトレ #イオンタウンふじみ野 #ふじみ野市 #フルート生演奏 #秋のコンサート #ロングドレス #音楽セラピスト #地域イベント",
+      "review_status": "pending",
+      "comment": "",
+      "updated_at": ""
     }
   ]
 }
